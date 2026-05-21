@@ -1,0 +1,26 @@
+{
+  "name": "denkoge-monorepo",
+  "private": true,
+  "workspaces": [
+    "apps/web",
+    "packages/contracts"
+  ],
+  "scripts": {
+    "postinstall": "node scripts/copy-next-swc-wasm.mjs",
+    "dev": "concurrently \"npm run dev:api\" \"npm run dev:web\"",
+    "dev:api": "powershell -NoProfile -File scripts/run-python.ps1",
+    "dev:api:node": "node apps/api/dev-server.mjs",
+    "dev:api:py": "python apps/api/dev_server.py",
+    "dev:web": "npm run dev --workspace @denkoge/web",
+    "build:web": "npm run build --workspace @denkoge/web",
+    "lint:web": "npm run lint --workspace @denkoge/web",
+    "typecheck:web": "powershell -ExecutionPolicy Bypass -File scripts/typecheck-web.ps1",
+    "setup:api": "powershell -ExecutionPolicy Bypass -File scripts/setup-api.ps1",
+    "test:api": "powershell -ExecutionPolicy Bypass -File scripts/test-api.ps1",
+    "test": "powershell -ExecutionPolicy Bypass -File scripts/test-all.ps1"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "jose": "^5.9.6"
+  }
+}

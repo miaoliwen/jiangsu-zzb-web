@@ -1,0 +1,13 @@
+
+  #  D:\node.exe[23152]: std::shared_ptr<InitializationResultImpl> __cdecl node::InitializeOncePerProcessInternal(const std::vector<std::string> &, ProcessInitializationFlags::Flags) at src\node.cc:1204
+  #  Assertion failed: ncrypto::CSPRNG(nullptr, 0)
+
+----- Native stack trace -----
+
+ 1: 00007FF67F731E5A v8::base::CPU::has_lse+192474
+ 2: 00007FF67F78FC4D node::InitializeOncePerProcess+7629
+ 3: 00007FF67F790D50 node::Start+160
+ 4: 00007FF680703142 AES_cbc_encrypt+2546
+ 5: 00007FF681882B74 v8::platform::DelayedTaskQueue::Terminate+10518164
+ 6: 00007FFEC6EEE8D7 BaseThreadInitThunk+23
+ 7: 00007FFEC7EBBE1C RtlUserThreadStart+44

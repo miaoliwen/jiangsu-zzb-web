@@ -1,0 +1,5 @@
+[2026-05-21T14:03:14.378Z] [INIT] Deep Copilot debug log started. file=d:\江苏zzb网页\.deep-copilot\logs\session-2026-05-21T14-03-14-378Z.log
+[2026-05-21T14:03:14.378Z] [ACTIVATE] {"version":"0.35.3"}
+[2026-05-21T14:03:14.379Z] [TERMINAL_MONITOR_STARTED] {}
+[2026-05-21T14:03:14.379Z] [STATUSBAR_REGISTERED] {"id":"deepseekAgent.statusBar"}
+[2026-05-21T14:03:14.381Z] [INLINE_COMPLETION_REGISTERED]

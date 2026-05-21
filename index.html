@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title></title>
+  <meta
+    name="description"
+    content="以视频 Hero 为背景的首页，提供清晰易读的登录与注册入口。"
+  >
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="hero-shell">
+    <video
+      class="hero-video"
+      src="index.mp4"
+      autoplay
+      muted
+      loop
+      playsinline
+      aria-hidden="true"
+    ></video>
+
+    <div class="hero-overlay" aria-hidden="true"></div>
+    <div class="hero-vignette" aria-hidden="true"></div>
+
+    <button
+      class="auth-launcher"
+      type="button"
+      aria-expanded="false"
+      aria-controls="auth-modal"
+    >
+      <span class="auth-launcher-label">登录 / 注册</span>
+    </button>
+
+    <section class="auth-modal" id="auth-modal" aria-hidden="true">
+      <div class="auth-backdrop" data-close="true"></div>
+      <div class="auth-dialog">
+        <section class="auth-card" aria-labelledby="auth-title">
+          <div class="auth-glow" aria-hidden="true"></div>
+          <button class="auth-close" type="button" aria-label="关闭登录窗口">+</button>
+
+          <div class="auth-tabs" role="tablist" aria-label="登录注册切换">
+            <button
+              class="auth-tab is-active"
+              id="tab-login"
+              type="button"
+              role="tab"
+              aria-selected="true"
+              aria-controls="panel-login"
+              data-target="login"
+            >
+              登录
+            </button>
+            <button
+              class="auth-tab"
+              id="tab-register"
+              type="button"
+              role="tab"
+              aria-selected="false"
+              aria-controls="panel-register"
+              data-target="register"
+            >
+              注册
+            </button>
+          </div>
+
+          <div class="auth-panels">
+            <section
+              class="auth-panel is-active"
+              id="panel-login"
+              role="tabpanel"
+              aria-labelledby="tab-login"
+            >
+              <div class="panel-heading">
+                <h2 id="auth-title">欢迎回来</h2>
+                <p>输入账号信息，快速进入学习空间。</p>
+              </div>
+
+              <form class="auth-form" novalidate>
+                <label class="field">
+                  <span>手机号或邮箱</span>
+                  <input type="text" name="loginId" placeholder="请输入手机号或邮箱">
+                </label>
+
+                <label class="field password-field">
+                  <span>登录密码</span>
+                  <input type="password" name="loginPassword" placeholder="请输入登录密码">
+                  <button class="toggle-password" type="button" aria-label="显示密码">显示</button>
+                </label>
+
+                <div class="form-row">
+                  <label class="check">
+                    <input type="checkbox" name="rememberMe">
+                    <span>7 天内保持登录</span>
+                  </label>
+                  <a href="#" class="text-link">忘记密码</a>
+                </div>
+
+                <button class="primary-button" type="submit">立即登录</button>
+                <p class="form-feedback" aria-live="polite"></p>
+              </form>
+            </section>
+
+            <section
+              class="auth-panel"
+              id="panel-register"
+              role="tabpanel"
+              aria-labelledby="tab-register"
+              hidden
+            >
+              <div class="panel-heading">
+                <h2>创建账号</h2>
+                <p>完成注册后，即可开启智能化学习体验。</p>
+              </div>
+
+              <form class="auth-form" novalidate>
+                <label class="field">
+                  <span>姓名</span>
+                  <input type="text" name="registerName" placeholder="请输入真实姓名">
+                </label>
+
+                <label class="field">
+                  <span>手机号</span>
+                  <input type="tel" name="registerPhone" placeholder="请输入手机号">
+                </label>
+
+                <label class="field password-field">
+                  <span>设置密码</span>
+                  <input type="password" name="registerPassword" placeholder="不少于 8 位">
+                  <button class="toggle-password" type="button" aria-label="显示密码">显示</button>
+                </label>
+
+                <label class="field">
+                  <span>验证码</span>
+                  <div class="inline-field">
+                    <input type="text" name="otp" placeholder="请输入验证码">
+                    <button class="ghost-button" type="button">获取验证码</button>
+                  </div>
+                </label>
+
+                <label class="check agreement">
+                  <input type="checkbox" name="agreement">
+                  <span>我已阅读并同意《用户协议》与《隐私政策》</span>
+                </label>
+
+                <button class="primary-button" type="submit">立即注册</button>
+                <p class="form-feedback" aria-live="polite"></p>
+              </form>
+            </section>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

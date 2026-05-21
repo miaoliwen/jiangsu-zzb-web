@@ -1,0 +1,1391 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: #060816;
+        color: #e7f2ff;
+        font-family: "Space Grotesk", "Microsoft YaHei UI", sans-serif;
+      }
+
+      body {
+        position: relative;
+      }
+
+      #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background:
+          radial-gradient(circle at 18% 18%, rgba(124, 58, 237, 0.24), rgba(124, 58, 237, 0) 34%),
+          radial-gradient(circle at 84% 22%, rgba(6, 182, 212, 0.2), rgba(6, 182, 212, 0) 32%),
+          radial-gradient(circle at 72% 76%, rgba(21, 92, 163, 0.18), rgba(21, 92, 163, 0) 42%),
+          #060816;
+      }
+
+      .frame-grid {
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(rgba(121, 157, 255, 0.06) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(121, 157, 255, 0.06) 1px, transparent 1px);
+        background-size: 160px 160px;
+        opacity: 0.45;
+        pointer-events: none;
+      }
+
+      .frame-noise {
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0) 62%),
+          linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0));
+        mix-blend-mode: screen;
+        opacity: 0.62;
+        pointer-events: none;
+      }
+
+      .scene {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        opacity: 0;
+      }
+
+      #scene1 {
+        opacity: 1;
+        z-index: 2;
+      }
+
+      .scene-shell {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        padding: 110px 120px;
+      }
+
+      .scene-bg-word {
+        position: absolute;
+        inset: auto auto 70px 108px;
+        font-size: 220px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: rgba(168, 201, 255, 0.05);
+        font-family: "IBM Plex Mono", monospace;
+        pointer-events: none;
+        user-select: none;
+      }
+
+      .halo {
+        position: absolute;
+        border-radius: 999px;
+        filter: blur(12px);
+        pointer-events: none;
+      }
+
+      .halo-violet {
+        background: rgba(124, 58, 237, 0.36);
+      }
+
+      .halo-cyan {
+        background: rgba(6, 182, 212, 0.28);
+      }
+
+      .ring {
+        position: absolute;
+        border: 1px solid rgba(110, 195, 255, 0.18);
+        border-radius: 999px;
+        pointer-events: none;
+      }
+
+      .kicker {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 22px;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: rgba(188, 214, 255, 0.8);
+      }
+
+      .kicker::before {
+        content: "";
+        width: 64px;
+        height: 1px;
+        background: linear-gradient(90deg, rgba(6, 182, 212, 0), rgba(6, 182, 212, 0.88));
+      }
+
+      .headline {
+        font-size: 114px;
+        font-weight: 800;
+        line-height: 1.04;
+        max-width: 980px;
+        letter-spacing: -0.04em;
+      }
+
+      .headline strong {
+        color: #8be7ff;
+        font-weight: 800;
+      }
+
+      .subline {
+        max-width: 780px;
+        font-size: 28px;
+        line-height: 1.55;
+        color: rgba(219, 235, 255, 0.82);
+      }
+
+      .mono-pill,
+      .metric-caption,
+      .task-chip,
+      .badge,
+      .panel-label {
+        font-family: "IBM Plex Mono", monospace;
+      }
+
+      .panel {
+        position: relative;
+        border: 1px solid rgba(138, 189, 255, 0.16);
+        border-radius: 28px;
+        background:
+          linear-gradient(180deg, rgba(17, 28, 58, 0.86), rgba(10, 18, 38, 0.92)),
+          rgba(17, 27, 54, 0.88);
+        box-shadow:
+          0 22px 60px rgba(0, 0, 0, 0.28),
+          inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        overflow: hidden;
+      }
+
+      .panel::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background:
+          linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0) 34%),
+          radial-gradient(circle at 90% 10%, rgba(6, 182, 212, 0.12), rgba(6, 182, 212, 0) 30%);
+        pointer-events: none;
+      }
+
+      .panel-label {
+        position: relative;
+        z-index: 1;
+        font-size: 18px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: rgba(159, 198, 255, 0.78);
+      }
+
+      .scene1-layout {
+        position: relative;
+        z-index: 1;
+        display: grid;
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 52px;
+        width: 100%;
+        height: 100%;
+        align-items: center;
+      }
+
+      .scene1-copy {
+        display: flex;
+        flex-direction: column;
+        gap: 28px;
+      }
+
+      .logo-wrap {
+        display: flex;
+        align-items: center;
+        gap: 30px;
+      }
+
+      .logo-wrap img {
+        width: 290px;
+        height: auto;
+        filter: drop-shadow(0 16px 32px rgba(0, 0, 0, 0.28));
+      }
+
+      .mono-pill {
+        padding: 14px 18px;
+        border-radius: 18px;
+        border: 1px solid rgba(139, 187, 255, 0.18);
+        color: rgba(213, 231, 255, 0.82);
+        font-size: 20px;
+        letter-spacing: 0.08em;
+        background: rgba(10, 22, 45, 0.62);
+      }
+
+      .scene1-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+      }
+
+      .hero-stat {
+        padding: 28px 30px;
+      }
+
+      .hero-stat strong {
+        display: block;
+        font-size: 74px;
+        line-height: 1;
+        color: #e7f2ff;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .hero-stat span {
+        display: block;
+        margin-top: 10px;
+        color: rgba(200, 223, 255, 0.78);
+        font-size: 22px;
+      }
+
+      .stat-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+      }
+
+      .mini-card {
+        padding: 24px;
+        min-height: 182px;
+      }
+
+      .metric-caption {
+        color: rgba(168, 201, 255, 0.72);
+        font-size: 17px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+      }
+
+      .mini-value {
+        margin-top: 16px;
+        font-size: 64px;
+        line-height: 1;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .mini-copy {
+        margin-top: 10px;
+        color: rgba(210, 227, 255, 0.74);
+        font-size: 20px;
+        line-height: 1.5;
+      }
+
+      .scene2-layout,
+      .scene4-layout,
+      .scene5-layout {
+        position: relative;
+        z-index: 1;
+        display: grid;
+        grid-template-columns: 1.05fr 0.95fr;
+        gap: 34px;
+        width: 100%;
+        height: 100%;
+      }
+
+      .scene2-copy,
+      .scene4-copy,
+      .scene5-copy {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 24px;
+      }
+
+      .metric-board {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      .metric-board .mini-card {
+        min-height: 168px;
+      }
+
+      .dashboard-panel {
+        display: grid;
+        grid-template-rows: 1fr auto;
+        padding: 30px 34px;
+      }
+
+      .chart-title {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        margin-bottom: 26px;
+      }
+
+      .chart-title h3,
+      .task-panel h3,
+      .section-title {
+        font-size: 36px;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+      }
+
+      .chart-sub {
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 17px;
+        color: rgba(151, 195, 255, 0.72);
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+
+      .chart-svg {
+        width: 100%;
+        height: 420px;
+      }
+
+      .chart-svg polyline {
+        fill: none;
+        stroke: #8be7ff;
+        stroke-width: 6;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        filter: drop-shadow(0 0 10px rgba(6, 182, 212, 0.26));
+      }
+
+      .chart-svg circle {
+        fill: #7c3aed;
+        stroke: #bcecff;
+        stroke-width: 4;
+      }
+
+      .task-panel {
+        padding: 26px 28px 28px;
+        min-height: 238px;
+      }
+
+      .task-list {
+        display: grid;
+        gap: 14px;
+        margin-top: 18px;
+      }
+
+      .task-chip {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px 18px;
+        border-radius: 16px;
+        border: 1px solid rgba(112, 165, 255, 0.18);
+        background: rgba(10, 22, 45, 0.6);
+        font-size: 19px;
+        color: rgba(226, 239, 255, 0.84);
+      }
+
+      .task-chip span:last-child {
+        color: #8be7ff;
+      }
+
+      .scene3-layout {
+        position: relative;
+        z-index: 1;
+        display: grid;
+        grid-template-columns: 1.04fr 0.96fr;
+        gap: 36px;
+        width: 100%;
+        height: 100%;
+        align-items: center;
+      }
+
+      .subject-column {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+      }
+
+      .subject-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+      }
+
+      .subject-card {
+        padding: 24px 24px 26px;
+        min-height: 206px;
+      }
+
+      .subject-card h3 {
+        font-size: 34px;
+        line-height: 1.15;
+        margin-top: 16px;
+        max-width: 270px;
+      }
+
+      .subject-card p {
+        margin-top: 12px;
+        color: rgba(211, 229, 255, 0.72);
+        font-size: 20px;
+        line-height: 1.55;
+      }
+
+      .progress-strip {
+        width: 100%;
+        height: 10px;
+        margin-top: 22px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.08);
+        overflow: hidden;
+      }
+
+      .progress-strip span {
+        display: block;
+        height: 100%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, #7c3aed, #06b6d4);
+      }
+
+      .question-panel {
+        padding: 32px 34px 30px;
+        min-height: 720px;
+      }
+
+      .question-panel h3 {
+        margin-top: 18px;
+        font-size: 42px;
+        max-width: 560px;
+        line-height: 1.18;
+      }
+
+      .question-copy {
+        margin-top: 16px;
+        font-size: 25px;
+        line-height: 1.58;
+        color: rgba(218, 233, 255, 0.78);
+        max-width: 560px;
+      }
+
+      .answer-grid {
+        display: grid;
+        gap: 14px;
+        margin-top: 28px;
+      }
+
+      .answer-option {
+        display: grid;
+        grid-template-columns: 58px 1fr;
+        align-items: center;
+        gap: 18px;
+        padding: 18px 20px;
+        border-radius: 18px;
+        border: 1px solid rgba(128, 183, 255, 0.18);
+        background: rgba(8, 18, 39, 0.58);
+      }
+
+      .answer-option b {
+        display: grid;
+        place-items: center;
+        width: 58px;
+        height: 58px;
+        border-radius: 18px;
+        background: rgba(16, 37, 73, 0.88);
+        color: #8be7ff;
+        font-size: 26px;
+        font-family: "IBM Plex Mono", monospace;
+      }
+
+      .answer-option span {
+        color: rgba(229, 239, 255, 0.88);
+        font-size: 22px;
+      }
+
+      .analysis-bar {
+        margin-top: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 18px 20px;
+        border-radius: 18px;
+        border: 1px solid rgba(6, 182, 212, 0.24);
+        background: rgba(6, 182, 212, 0.08);
+        color: #baf6ff;
+        font-size: 20px;
+      }
+
+      .analysis-bar strong {
+        font-size: 24px;
+        color: #f1fbff;
+      }
+
+      .wrong-panel,
+      .progress-panel,
+      .ai-panel {
+        padding: 30px 32px;
+      }
+
+      .wrong-list,
+      .progress-list {
+        display: grid;
+        gap: 14px;
+        margin-top: 20px;
+      }
+
+      .wrong-row,
+      .progress-row {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 24px;
+        align-items: center;
+        padding: 18px 20px;
+        border-radius: 18px;
+        border: 1px solid rgba(134, 184, 255, 0.14);
+        background: rgba(8, 18, 39, 0.54);
+      }
+
+      .wrong-row h4,
+      .progress-row h4 {
+        font-size: 27px;
+        line-height: 1.2;
+        margin-bottom: 8px;
+      }
+
+      .wrong-row p,
+      .progress-row p {
+        color: rgba(212, 228, 255, 0.7);
+        font-size: 18px;
+        line-height: 1.5;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 124px;
+        padding: 12px 16px;
+        border-radius: 999px;
+        background: rgba(124, 58, 237, 0.14);
+        color: #d9ccff;
+        font-size: 18px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+
+      .progress-meter {
+        width: 320px;
+        height: 12px;
+        margin-top: 14px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.08);
+        overflow: hidden;
+      }
+
+      .progress-meter span {
+        display: block;
+        height: 100%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, #06b6d4, #7c3aed);
+      }
+
+      .closing-card {
+        padding: 34px;
+        min-height: 540px;
+      }
+
+      .closing-card h3 {
+        margin-top: 18px;
+        font-size: 64px;
+        line-height: 1.08;
+        max-width: 620px;
+      }
+
+      .closing-card p {
+        margin-top: 20px;
+        max-width: 620px;
+        font-size: 26px;
+        line-height: 1.62;
+        color: rgba(220, 235, 255, 0.76);
+      }
+
+      .signal-flow {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-top: 28px;
+      }
+
+      .signal-node {
+        flex: 1;
+        padding: 18px 16px;
+        border-radius: 18px;
+        border: 1px solid rgba(120, 173, 255, 0.18);
+        background: rgba(11, 22, 44, 0.56);
+        text-align: center;
+      }
+
+      .signal-node b {
+        display: block;
+        font-size: 30px;
+      }
+
+      .signal-node span {
+        display: block;
+        margin-top: 8px;
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 15px;
+        color: rgba(159, 198, 255, 0.7);
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+
+      .signal-arrow {
+        width: 42px;
+        height: 1px;
+        background: linear-gradient(90deg, rgba(124, 58, 237, 0.2), rgba(6, 182, 212, 0.95));
+      }
+
+      .brand-signoff {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 24px;
+      }
+
+      .closing-logo-mark {
+        width: 310px;
+        height: 118px;
+        background: url("assets/images/denkoge-logo.png") center / contain no-repeat;
+        filter: drop-shadow(0 16px 34px rgba(0, 0, 0, 0.34));
+      }
+
+      .brand-signoff h2 {
+        max-width: 520px;
+        font-size: 86px;
+        line-height: 1.06;
+        letter-spacing: -0.04em;
+      }
+
+      .brand-signoff p {
+        max-width: 520px;
+        font-size: 28px;
+        line-height: 1.58;
+        color: rgba(218, 234, 255, 0.78);
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="24"
+      data-width="1920"
+      data-height="1080"
+    >
+      <audio
+        id="bgm"
+        data-start="0"
+        data-duration="24"
+        data-track-index="0"
+        src="assets/audio/denkoge-ambient.wav"
+        data-volume="0.95"
+      ></audio>
+
+      <div class="frame-grid"></div>
+      <div class="frame-noise"></div>
+
+      <section id="scene1" class="scene">
+        <div class="halo halo-violet" style="width: 540px; height: 540px; left: 104px; top: 118px;"></div>
+        <div class="halo halo-cyan" style="width: 420px; height: 420px; right: 212px; top: 226px;"></div>
+        <div class="ring" style="width: 620px; height: 620px; right: 110px; top: 120px;"></div>
+        <div class="ring" style="width: 290px; height: 290px; right: 350px; top: 286px;"></div>
+        <div class="scene-bg-word">DATA</div>
+        <div class="scene-shell">
+          <div class="scene1-layout">
+            <div class="scene1-copy">
+              <div class="kicker brand-kicker">Data Drift Launch Film</div>
+              <div class="logo-wrap">
+                <img id="brand-logo" src="assets/images/denkoge-logo.png" alt="登科阁" />
+              </div>
+              <h1 class="headline hero-title">
+                智能学习，<strong>加速上岸</strong>
+              </h1>
+              <p class="subline hero-copy">
+                登科阁把科目学习、做题练习、错题沉淀、进度反馈与 AI 推荐接入同一条学习链路。
+              </p>
+              <div class="mono-pill hero-pill">Jiangsu Top-up Learning Platform</div>
+            </div>
+
+            <div class="scene1-stack">
+              <div class="panel hero-stat stat-primary">
+                <span class="metric-caption">Daily Active Flow</span>
+                <strong>24h</strong>
+                <span>从首页进入学习状态，减少切换与等待。</span>
+              </div>
+              <div class="stat-grid">
+                <div class="panel mini-card stat-secondary">
+                  <div class="metric-caption">Subjects</div>
+                  <div class="mini-value">06</div>
+                  <div class="mini-copy">多学科训练入口，路径一步抵达。</div>
+                </div>
+                <div class="panel mini-card stat-tertiary">
+                  <div class="metric-caption">AI Layer</div>
+                  <div class="mini-value">01</div>
+                  <div class="mini-copy">推荐、分析、反馈集中在同一系统。</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="scene2" class="scene">
+        <div class="halo halo-violet" style="width: 420px; height: 420px; left: 78px; top: 220px;"></div>
+        <div class="halo halo-cyan" style="width: 460px; height: 460px; right: 106px; top: 132px;"></div>
+        <div class="scene-bg-word">DASH</div>
+        <div class="scene-shell">
+          <div class="scene2-layout">
+            <div class="scene2-copy">
+              <div class="kicker scene2-kicker">Learning Dashboard</div>
+              <h2 class="headline scene2-title">学习节奏，一屏掌握</h2>
+              <p class="subline scene2-copytext">
+                倒计时、总刷题数、整体正确率与学习时长被压缩进一个高密度但清晰的学习指挥台。
+              </p>
+              <div class="metric-board">
+                <div class="panel mini-card dash-metric-a">
+                  <div class="metric-caption">Countdown</div>
+                  <div class="mini-value">313</div>
+                  <div class="mini-copy">距离目标考试还有 313 天。</div>
+                </div>
+                <div class="panel mini-card dash-metric-b">
+                  <div class="metric-caption">Practice</div>
+                  <div class="mini-value">1,248</div>
+                  <div class="mini-copy">训练量和节奏同步可见。</div>
+                </div>
+                <div class="panel mini-card dash-metric-c">
+                  <div class="metric-caption">Accuracy</div>
+                  <div class="mini-value">84.6%</div>
+                  <div class="mini-copy">整体正确率实时聚合反馈。</div>
+                </div>
+                <div class="panel mini-card dash-metric-d">
+                  <div class="metric-caption">Focus Time</div>
+                  <div class="mini-value">126m</div>
+                  <div class="mini-copy">最近学习时长自动汇总。</div>
+                </div>
+              </div>
+            </div>
+
+            <div style="display: grid; grid-template-rows: 1fr auto; gap: 20px;">
+              <div class="panel dashboard-panel dash-chart">
+                <div>
+                  <div class="chart-title">
+                    <h3>各科进度</h3>
+                    <div class="chart-sub">progress overview</div>
+                  </div>
+                  <svg class="chart-svg" viewBox="0 0 760 420" aria-hidden="true">
+                    <defs>
+                      <linearGradient id="chart-fill" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0%" stop-color="#7c3aed" />
+                        <stop offset="100%" stop-color="#06b6d4" />
+                      </linearGradient>
+                    </defs>
+                    <polyline
+                      class="graph-line"
+                      points="30,340 150,250 280,210 410,170 560,120 720,88"
+                      style="stroke-dasharray: 980; stroke-dashoffset: 980;"
+                    ></polyline>
+                    <circle class="dot-a" cx="150" cy="250" r="11"></circle>
+                    <circle class="dot-b" cx="280" cy="210" r="11"></circle>
+                    <circle class="dot-c" cx="410" cy="170" r="11"></circle>
+                    <circle class="dot-d" cx="560" cy="120" r="11"></circle>
+                    <circle class="dot-e" cx="720" cy="88" r="11"></circle>
+                  </svg>
+                </div>
+              </div>
+
+              <div class="panel task-panel dash-tasks">
+                <div class="panel-label">Today Tasks</div>
+                <h3 style="margin-top: 12px;">今日学习任务</h3>
+                <div class="task-list">
+                  <div class="task-chip">
+                    <span>完成高数导数专题 8 题</span>
+                    <span>NOW</span>
+                  </div>
+                  <div class="task-chip">
+                    <span>复习 SQL 查询错题</span>
+                    <span>SYNC</span>
+                  </div>
+                  <div class="task-chip">
+                    <span>英语长难句精读 2 篇</span>
+                    <span>FOCUS</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="scene3" class="scene">
+        <div class="halo halo-violet" style="width: 420px; height: 420px; right: 118px; bottom: 146px;"></div>
+        <div class="halo halo-cyan" style="width: 360px; height: 360px; left: 210px; top: 160px;"></div>
+        <div class="scene-bg-word">PATH</div>
+        <div class="scene-shell">
+          <div class="scene3-layout">
+            <div class="subject-column">
+              <div class="kicker scene3-kicker">Subjects to Practice</div>
+              <h2 class="headline scene3-title">从科目到刷题，路径更短</h2>
+              <p class="subline scene3-copy">
+                选择科目后，立即进入章节与练习入口。题目、选项、提交与解析在同一条学习流程里完成闭环。
+              </p>
+              <div class="subject-grid">
+                <div class="panel subject-card subject-card-a">
+                  <div class="panel-label">01</div>
+                  <h3>高等数学</h3>
+                  <p>极限、导数、积分按章节推进训练。</p>
+                  <div class="progress-strip"><span style="width: 72%;"></span></div>
+                </div>
+                <div class="panel subject-card subject-card-b">
+                  <div class="panel-label">02</div>
+                  <h3>大学英语</h3>
+                  <p>词汇、语法、阅读与翻译统一练习。</p>
+                  <div class="progress-strip"><span style="width: 63%;"></span></div>
+                </div>
+                <div class="panel subject-card subject-card-c">
+                  <div class="panel-label">03</div>
+                  <h3>计算机一级</h3>
+                  <p>办公自动化与基础概念快速覆盖。</p>
+                  <div class="progress-strip"><span style="width: 81%;"></span></div>
+                </div>
+                <div class="panel subject-card subject-card-d">
+                  <div class="panel-label">04</div>
+                  <h3>专业课训练</h3>
+                  <p>数据库、数据结构、操作系统持续串联。</p>
+                  <div class="progress-strip"><span style="width: 58%;"></span></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel question-panel question-card">
+              <div class="panel-label">Practice Flow</div>
+              <h3>下列关于 SELECT 查询的说法，正确的是哪些？</h3>
+              <div class="question-copy">
+                做题界面直接承接学习路径，支持多选、程序题、数学题与提交后答案解析。
+              </div>
+              <div class="answer-grid">
+                <div class="answer-option option-a"><b>A</b><span>WHERE 用于过滤行</span></div>
+                <div class="answer-option option-b"><b>B</b><span>ORDER BY 用于排序</span></div>
+                <div class="answer-option option-c"><b>C</b><span>GROUP BY 用于删除重复行</span></div>
+                <div class="answer-option option-d"><b>D</b><span>HAVING 可过滤分组结果</span></div>
+              </div>
+              <div class="analysis-bar analysis-chip">
+                <span>提交成功，已生成答案解析</span>
+                <strong>A / B / D</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="scene4" class="scene">
+        <div class="halo halo-cyan" style="width: 420px; height: 420px; left: 120px; top: 180px;"></div>
+        <div class="halo halo-violet" style="width: 340px; height: 340px; right: 180px; top: 96px;"></div>
+        <div class="scene-bg-word">TRACE</div>
+        <div class="scene-shell">
+          <div class="scene4-layout">
+            <div class="scene4-copy">
+              <div class="kicker scene4-kicker">Wrong Book + Progress</div>
+              <h2 class="headline scene4-title">错题沉淀，进步可视化</h2>
+              <p class="subline scene4-copytext">
+                错题会自动沉淀到错题本中，复练入口直接可达；各科进度与正确率同时反馈，学习成效不再模糊。
+              </p>
+              <div class="panel wrong-panel wrong-book-card">
+                <div class="panel-label">Wrong Questions</div>
+                <div class="wrong-list">
+                  <div class="wrong-row wrong-row-a">
+                    <div>
+                      <h4>SQL 查询判断</h4>
+                      <p>已错 2 次，最近一次：2026-05-09 21:10</p>
+                    </div>
+                    <div class="badge">retry</div>
+                  </div>
+                  <div class="wrong-row wrong-row-b">
+                    <div>
+                      <h4>导数步骤题</h4>
+                      <p>自动回收高频失误题目，形成复练闭环。</p>
+                    </div>
+                    <div class="badge">review</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel progress-panel progress-card">
+              <div class="panel-label">Progress View</div>
+              <div class="progress-list">
+                <div class="progress-row progress-row-a">
+                  <div>
+                    <h4>高等数学</h4>
+                    <p>4 / 6 章节已完成</p>
+                    <div class="progress-meter"><span style="width: 72%;"></span></div>
+                  </div>
+                  <div class="badge">72%</div>
+                </div>
+                <div class="progress-row progress-row-b">
+                  <div>
+                    <h4>大学英语</h4>
+                    <p>3 / 5 章节已完成</p>
+                    <div class="progress-meter"><span style="width: 63%;"></span></div>
+                  </div>
+                  <div class="badge">63%</div>
+                </div>
+                <div class="progress-row progress-row-c">
+                  <div>
+                    <h4>计算机一级</h4>
+                    <p>5 / 6 章节已完成</p>
+                    <div class="progress-meter"><span style="width: 81%;"></span></div>
+                  </div>
+                  <div class="badge">81%</div>
+                </div>
+                <div class="progress-row progress-row-d">
+                  <div>
+                    <h4>专业课训练</h4>
+                    <p>正确率与进度同时联动</p>
+                    <div class="progress-meter"><span style="width: 58%;"></span></div>
+                  </div>
+                  <div class="badge">58%</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="scene5" class="scene">
+        <div class="halo halo-violet" style="width: 540px; height: 540px; left: 100px; top: 112px;"></div>
+        <div class="halo halo-cyan" style="width: 520px; height: 520px; right: 108px; top: 188px;"></div>
+        <div class="ring" style="width: 540px; height: 540px; left: 106px; top: 152px;"></div>
+        <div class="scene-bg-word">AI</div>
+        <div class="scene-shell">
+          <div class="scene5-layout">
+            <div class="scene5-copy">
+              <div class="kicker scene5-kicker">AI Recommendation</div>
+              <div class="panel closing-card ai-panel-card">
+                <div class="panel-label">Recommendation Engine</div>
+                <h3>AI 发现薄弱点，直接推荐下一组训练</h3>
+                <p>
+                  系统从错题、节奏与正确率中提取信号，把推荐练习与复习重点推到你眼前，让学习决策更快、更准。
+                </p>
+                <div class="signal-flow">
+                  <div class="signal-node ai-node-a">
+                    <b>错题</b>
+                    <span>wrong book</span>
+                  </div>
+                  <div class="signal-arrow"></div>
+                  <div class="signal-node ai-node-b">
+                    <b>进度</b>
+                    <span>progress</span>
+                  </div>
+                  <div class="signal-arrow"></div>
+                  <div class="signal-node ai-node-c">
+                    <b>推荐题</b>
+                    <span>ai output</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="brand-signoff signoff-group">
+              <div class="closing-logo-mark" aria-label="登科阁"></div>
+              <h2 class="signoff-title">AI 驱动的专转本学习平台</h2>
+              <p class="signoff-copy">
+                更短路径进入学习状态，更清晰地看到进步，更智能地完成下一步。
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+
+      const DURATION = 24;
+      const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const progress = (time, start, end) => {
+        if (end <= start) return time >= end ? 1 : 0;
+        return clamp((time - start) / (end - start), 0, 1);
+      };
+      const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+      const easeOutExpo = (t) => (t === 1 ? 1 : 1 - Math.pow(2, -10 * t));
+      const easeInQuad = (t) => t * t;
+      const easeInCubic = (t) => t * t * t;
+      const easeInOutSine = (t) => -(Math.cos(Math.PI * t) - 1) / 2;
+      const easeOutBack = (t) => {
+        const c1 = 1.70158;
+        const c3 = c1 + 1;
+        return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+      };
+
+      const q = (selector) => document.querySelector(selector);
+      const qa = (selector) => Array.from(document.querySelectorAll(selector));
+
+      const scenes = {
+        scene1: q("#scene1"),
+        scene2: q("#scene2"),
+        scene3: q("#scene3"),
+        scene4: q("#scene4"),
+        scene5: q("#scene5")
+      };
+
+      const elements = {
+        s1: {
+          logo: q("#brand-logo"),
+          kicker: q("#scene1 .brand-kicker"),
+          title: q("#scene1 .hero-title"),
+          copy: q("#scene1 .hero-copy"),
+          pill: q("#scene1 .hero-pill"),
+          primary: q("#scene1 .stat-primary"),
+          secondary: q("#scene1 .stat-secondary"),
+          tertiary: q("#scene1 .stat-tertiary"),
+          haloViolet: q("#scene1 .halo-violet"),
+          haloCyan: q("#scene1 .halo-cyan"),
+          ring: q("#scene1 .ring")
+        },
+        s2: {
+          kicker: q("#scene2 .scene2-kicker"),
+          title: q("#scene2 .scene2-title"),
+          copy: q("#scene2 .scene2-copytext"),
+          metrics: qa("#scene2 .dash-metric-a, #scene2 .dash-metric-b, #scene2 .dash-metric-c, #scene2 .dash-metric-d"),
+          chart: q("#scene2 .dash-chart"),
+          graphLine: q("#scene2 .graph-line"),
+          dots: qa("#scene2 .dot-a, #scene2 .dot-b, #scene2 .dot-c, #scene2 .dot-d, #scene2 .dot-e"),
+          tasks: q("#scene2 .dash-tasks"),
+          chips: qa("#scene2 .task-chip"),
+          haloViolet: q("#scene2 .halo-violet"),
+          haloCyan: q("#scene2 .halo-cyan")
+        },
+        s3: {
+          kicker: q("#scene3 .scene3-kicker"),
+          title: q("#scene3 .scene3-title"),
+          copy: q("#scene3 .scene3-copy"),
+          cards: qa("#scene3 .subject-card-a, #scene3 .subject-card-b, #scene3 .subject-card-c, #scene3 .subject-card-d"),
+          question: q("#scene3 .question-card"),
+          options: qa("#scene3 .option-a, #scene3 .option-b, #scene3 .option-c, #scene3 .option-d"),
+          analysis: q("#scene3 .analysis-chip"),
+          haloViolet: q("#scene3 .halo-violet"),
+          haloCyan: q("#scene3 .halo-cyan")
+        },
+        s4: {
+          kicker: q("#scene4 .scene4-kicker"),
+          title: q("#scene4 .scene4-title"),
+          copy: q("#scene4 .scene4-copytext"),
+          wrongBook: q("#scene4 .wrong-book-card"),
+          wrongRows: qa("#scene4 .wrong-row-a, #scene4 .wrong-row-b"),
+          progressCard: q("#scene4 .progress-card"),
+          progressRows: qa("#scene4 .progress-row-a, #scene4 .progress-row-b, #scene4 .progress-row-c, #scene4 .progress-row-d"),
+          haloViolet: q("#scene4 .halo-violet"),
+          haloCyan: q("#scene4 .halo-cyan")
+        },
+        s5: {
+          kicker: q("#scene5 .scene5-kicker"),
+          panel: q("#scene5 .ai-panel-card"),
+          nodes: qa("#scene5 .ai-node-a, #scene5 .ai-node-b, #scene5 .ai-node-c"),
+          arrows: qa("#scene5 .signal-arrow"),
+          signoff: q("#scene5 .signoff-group"),
+          haloViolet: q("#scene5 .halo-violet"),
+          haloCyan: q("#scene5 .halo-cyan"),
+          ring: q("#scene5 .ring")
+        }
+      };
+
+      const graphLineLength = elements.s2.graphLine ? elements.s2.graphLine.getTotalLength() : 0;
+      if (elements.s2.graphLine) {
+        elements.s2.graphLine.style.strokeDasharray = String(graphLineLength);
+      }
+
+      function setLayer(el, props = {}) {
+        if (!el) return;
+        const opacity = props.opacity ?? 1;
+        const x = props.x ?? 0;
+        const y = props.y ?? 0;
+        const scale = props.scale ?? 1;
+        const scaleX = props.scaleX ?? 1;
+        const rotate = props.rotate ?? 0;
+        const blur = props.blur ?? 0;
+        const origin = props.origin ?? "50% 50%";
+
+        el.style.opacity = String(opacity);
+        el.style.transformOrigin = origin;
+        el.style.transform =
+          "translate3d(" + x + "px, " + y + "px, 0) " +
+          "scale(" + scale + ") " +
+          "scaleX(" + scaleX + ") " +
+          "rotate(" + rotate + "deg)";
+        el.style.filter = blur > 0 ? "blur(" + blur + "px)" : "blur(0px)";
+      }
+
+      function setTransformOnly(el, props = {}) {
+        if (!el) return;
+        const x = props.x ?? 0;
+        const y = props.y ?? 0;
+        const scale = props.scale ?? 1;
+        const scaleX = props.scaleX ?? 1;
+        const rotate = props.rotate ?? 0;
+        const origin = props.origin ?? "50% 50%";
+
+        el.style.transformOrigin = origin;
+        el.style.transform =
+          "translate3d(" + x + "px, " + y + "px, 0) " +
+          "scale(" + scale + ") " +
+          "scaleX(" + scaleX + ") " +
+          "rotate(" + rotate + "deg)";
+      }
+
+      function setScene(el, props = {}) {
+        if (!el) return;
+        const opacity = props.opacity ?? 0;
+        const scale = props.scale ?? 1;
+        const blur = props.blur ?? 0;
+        const zIndex = props.zIndex ?? 1;
+
+        el.style.opacity = String(opacity);
+        el.style.visibility = opacity > 0.001 ? "visible" : "hidden";
+        el.style.zIndex = String(zIndex);
+        el.style.transformOrigin = "50% 50%";
+        el.style.transform = "scale(" + scale + ")";
+        el.style.filter = blur > 0 ? "blur(" + blur + "px)" : "blur(0px)";
+      }
+
+      function reveal(el, time, start, duration, props = {}) {
+        const eased = (props.ease ?? easeOutCubic)(progress(time, start, start + duration));
+        setLayer(el, {
+          opacity: lerp(props.fromOpacity ?? 0, props.toOpacity ?? 1, eased),
+          x: lerp(props.fromX ?? 0, props.toX ?? 0, eased),
+          y: lerp(props.fromY ?? 0, props.toY ?? 0, eased),
+          scale: lerp(props.fromScale ?? 1, props.toScale ?? 1, eased),
+          scaleX: lerp(props.fromScaleX ?? 1, props.toScaleX ?? 1, eased),
+          rotate: lerp(props.fromRotate ?? 0, props.toRotate ?? 0, eased),
+          blur: lerp(props.fromBlur ?? 0, props.toBlur ?? 0, eased),
+          origin: props.origin
+        });
+      }
+
+      function exitMove(el, time, start, duration, props = {}) {
+        const eased = (props.ease ?? easeInQuad)(progress(time, start, start + duration));
+        setLayer(el, {
+          opacity: lerp(1, props.toOpacity ?? 0, eased),
+          x: lerp(0, props.toX ?? 0, eased),
+          y: lerp(0, props.toY ?? 0, eased),
+          scale: lerp(1, props.toScale ?? 1, eased),
+          scaleX: lerp(1, props.toScaleX ?? 1, eased),
+          rotate: lerp(0, props.toRotate ?? 0, eased),
+          blur: lerp(0, props.toBlur ?? 0, eased),
+          origin: props.origin
+        });
+      }
+
+      function applyBlurTransition(outEl, inEl, time, start, blurPx, duration, delay) {
+        const outP = easeInOutSine(progress(time, start, start + duration));
+        const inP = easeOutCubic(progress(time, start + delay, start + delay + duration));
+        setScene(outEl, {
+          opacity: 1 - outP,
+          scale: lerp(1, 1.035, outP),
+          blur: lerp(0, blurPx, outP),
+          zIndex: 6
+        });
+        setScene(inEl, {
+          opacity: inP,
+          scale: lerp(0.972, 1, inP),
+          blur: lerp(blurPx, 0, inP),
+          zIndex: 7
+        });
+      }
+
+      function applyZoomTransition(outEl, inEl, time, start) {
+        const outP = easeInCubic(progress(time, start, start + 0.44));
+        const inP = easeOutExpo(progress(time, start + 0.08, start + 0.64));
+        setScene(outEl, {
+          opacity: 1 - outP,
+          scale: lerp(1, 2.35, outP),
+          blur: lerp(0, 10, outP),
+          zIndex: 6
+        });
+        setScene(inEl, {
+          opacity: inP,
+          scale: lerp(0.72, 1, inP),
+          blur: lerp(8, 0, inP),
+          zIndex: 7
+        });
+      }
+
+      function pulse(sceneTime, duration, base, amplitude, ease = easeInOutSine) {
+        const loop = duration <= 0 ? 0 : (sceneTime % duration) / duration;
+        return base + amplitude * ease(loop < 0.5 ? loop * 2 : (1 - loop) * 2);
+      }
+
+      function resetAllScenes() {
+        Object.values(scenes).forEach((scene) => setScene(scene, { opacity: 0, scale: 1, blur: 0, zIndex: 1 }));
+      }
+
+      function render(time) {
+        const t = clamp(time, 0, DURATION);
+        resetAllScenes();
+
+        if (t < 4.2) {
+          setScene(scenes.scene1, { opacity: 1, scale: 1, blur: 0, zIndex: 2 });
+        } else if (t < 4.82) {
+          applyBlurTransition(scenes.scene1, scenes.scene2, t, 4.2, 9, 0.52, 0.1);
+        } else if (t < 9.0) {
+          setScene(scenes.scene2, { opacity: 1, scale: 1, blur: 0, zIndex: 2 });
+        } else if (t < 9.64) {
+          applyZoomTransition(scenes.scene2, scenes.scene3, t, 9.0);
+        } else if (t < 13.8) {
+          setScene(scenes.scene3, { opacity: 1, scale: 1, blur: 0, zIndex: 2 });
+        } else if (t < 14.42) {
+          applyBlurTransition(scenes.scene3, scenes.scene4, t, 13.8, 11, 0.5, 0.1);
+        } else if (t < 18.8) {
+          setScene(scenes.scene4, { opacity: 1, scale: 1, blur: 0, zIndex: 2 });
+        } else if (t < 19.44) {
+          applyZoomTransition(scenes.scene4, scenes.scene5, t, 18.8);
+        } else if (t < 23.28) {
+          setScene(scenes.scene5, { opacity: 1, scale: 1, blur: 0, zIndex: 2 });
+        } else if (t < 23.9) {
+          const fade = easeInOutSine(progress(t, 23.28, 23.9));
+          setScene(scenes.scene5, {
+            opacity: 1 - fade,
+            scale: lerp(1, 1.02, fade),
+            blur: lerp(0, 8, fade),
+            zIndex: 2
+          });
+        }
+
+        const scene1Time = clamp(t, 0, 4.82);
+        reveal(elements.s1.logo, scene1Time, 0.28, 0.72, { fromY: 34, ease: easeOutExpo });
+        reveal(elements.s1.kicker, scene1Time, 0.42, 0.54, { fromX: -40 });
+        reveal(elements.s1.title, scene1Time, 0.52, 0.82, { fromY: 70, ease: easeOutExpo });
+        reveal(elements.s1.copy, scene1Time, 0.84, 0.58, { fromY: 34, ease: easeInOutSine });
+        reveal(elements.s1.pill, scene1Time, 1.02, 0.48, { fromY: 26, ease: easeOutBack });
+        reveal(elements.s1.primary, scene1Time, 0.66, 0.76, { fromX: 46, ease: easeOutExpo });
+        reveal(elements.s1.secondary, scene1Time, 0.96, 0.52, { fromX: 28 });
+        reveal(elements.s1.tertiary, scene1Time, 1.08, 0.6, { fromX: 28, ease: easeOutExpo });
+        setTransformOnly(elements.s1.haloViolet, { scale: pulse(scene1Time + 0.4, 1.9, 1, 0.12) });
+        setTransformOnly(elements.s1.haloCyan, { y: -18 * easeInOutSine(progress(scene1Time % 1.7, 0, 1.7)) });
+        setTransformOnly(elements.s1.ring, { rotate: 12 * easeInOutSine(progress(scene1Time % 2.1, 0, 2.1)) });
+
+        const scene2Time = clamp(t - 4.2, 0, 5.44);
+        reveal(elements.s2.kicker, t, 4.46, 0.52, { fromX: -42 });
+        reveal(elements.s2.title, t, 4.56, 0.78, { fromY: 54, ease: easeOutExpo });
+        reveal(elements.s2.copy, t, 4.84, 0.56, { fromY: 30, ease: easeInOutSine });
+        elements.s2.metrics.forEach((metric, index) => {
+          reveal(metric, t, 5.02 + index * 0.1, 0.58, { fromY: 28 });
+        });
+        reveal(elements.s2.chart, t, 4.72, 0.74, { fromX: 44, ease: easeOutExpo });
+        if (elements.s2.graphLine) {
+          const lineP = easeOutCubic(progress(t, 5.1, 6.2));
+          elements.s2.graphLine.style.strokeDashoffset = String(lerp(graphLineLength, 0, lineP));
+        }
+        elements.s2.dots.forEach((dot, index) => {
+          reveal(dot, t, 5.44 + index * 0.12, 0.28, { fromScale: 0, ease: easeOutBack });
+        });
+        reveal(elements.s2.tasks, t, 5.42, 0.56, { fromY: 28, ease: easeOutExpo });
+        elements.s2.chips.forEach((chip, index) => {
+          reveal(chip, t, 5.62 + index * 0.08, 0.38, { fromX: 28, ease: easeInOutSine });
+        });
+        setTransformOnly(elements.s2.haloCyan, { scale: pulse(scene2Time + 0.2, 1.8, 1, 0.14) });
+        setTransformOnly(elements.s2.haloViolet, { x: 16 * easeInOutSine(progress(scene2Time % 1.6, 0, 1.6)) });
+
+        const scene3Time = clamp(t - 9.0, 0, 5.42);
+        reveal(elements.s3.kicker, t, 9.24, 0.5, { fromX: -40 });
+        reveal(elements.s3.title, t, 9.34, 0.76, { fromY: 58, ease: easeOutExpo });
+        reveal(elements.s3.copy, t, 9.66, 0.54, { fromY: 28, ease: easeInOutSine });
+        elements.s3.cards.forEach((card, index) => {
+          reveal(card, t, 9.82 + index * 0.12, 0.6, { fromY: 34 });
+        });
+        reveal(elements.s3.question, t, 9.56, 0.82, { fromX: 54, ease: easeOutExpo });
+        elements.s3.options.forEach((option, index) => {
+          reveal(option, t, 10.08 + index * 0.08, 0.42, { fromX: 26, ease: easeOutExpo });
+        });
+        reveal(elements.s3.analysis, t, 10.56, 0.46, { fromY: 20, ease: easeOutBack });
+        setTransformOnly(elements.s3.haloViolet, { scale: pulse(scene3Time + 0.3, 1.6, 1, 0.1) });
+        setTransformOnly(elements.s3.haloCyan, { y: 16 * easeInOutSine(progress(scene3Time % 1.4, 0, 1.4)) });
+
+        const scene4Time = clamp(t - 13.8, 0, 5.64);
+        reveal(elements.s4.kicker, t, 14.06, 0.48, { fromX: -42 });
+        reveal(elements.s4.title, t, 14.16, 0.74, { fromY: 56, ease: easeOutExpo });
+        reveal(elements.s4.copy, t, 14.48, 0.52, { fromY: 26, ease: easeInOutSine });
+        reveal(elements.s4.wrongBook, t, 14.54, 0.7, { fromX: -34, ease: easeOutExpo });
+        elements.s4.wrongRows.forEach((row, index) => {
+          reveal(row, t, 14.86 + index * 0.12, 0.4, { fromX: -24 });
+        });
+        reveal(elements.s4.progressCard, t, 14.62, 0.8, { fromX: 40, ease: easeOutExpo });
+        elements.s4.progressRows.forEach((row, index) => {
+          reveal(row, t, 14.96 + index * 0.1, 0.44, { fromX: 24, ease: easeInOutSine });
+        });
+        setTransformOnly(elements.s4.haloCyan, { scale: pulse(scene4Time + 0.1, 1.5, 1, 0.08) });
+        setTransformOnly(elements.s4.haloViolet, { y: -14 * easeInOutSine(progress(scene4Time % 1.7, 0, 1.7)) });
+
+        const scene5Time = clamp(t - 18.8, 0, 5.2);
+        reveal(elements.s5.kicker, t, 19.06, 0.48, { fromX: -38 });
+        reveal(elements.s5.panel, t, 19.18, 0.8, { fromY: 34, ease: easeOutExpo });
+        elements.s5.nodes.forEach((node, index) => {
+          reveal(node, t, 19.92 + index * 0.12, 0.42, { fromScale: 0.86, ease: easeOutBack });
+        });
+        elements.s5.arrows.forEach((arrow, index) => {
+          reveal(arrow, t, 20.1 + index * 0.1, 0.34, {
+            fromScaleX: 0,
+            origin: "0% 50%",
+            ease: easeOutExpo
+          });
+        });
+        reveal(elements.s5.signoff, t, 19.42, 0.84, { fromX: 42, ease: easeOutExpo });
+        setTransformOnly(elements.s5.haloViolet, { scale: pulse(scene5Time + 0.2, 1.8, 1, 0.12) });
+        setTransformOnly(elements.s5.haloCyan, { x: 18 * easeInOutSine(progress(scene5Time % 1.6, 0, 1.6)) });
+        setTransformOnly(elements.s5.ring, { rotate: 10 * easeInOutSine(progress(scene5Time % 1.8, 0, 1.8)) });
+
+        exitMove(elements.s5.kicker, t, 23.08, 0.48, { toY: -18, ease: easeInQuad });
+        exitMove(elements.s5.panel, t, 23.16, 0.48, { toY: -18, ease: easeInQuad });
+        exitMove(elements.s5.signoff, t, 23.24, 0.48, { toY: -18, ease: easeInQuad });
+
+        window.__currentVideoTime = t;
+      }
+
+      let manualControl = false;
+      window.__seek = (time) => {
+        manualControl = true;
+        render(time);
+      };
+
+      window.__timelines.main = {
+        duration: () => DURATION,
+        pause: () => {
+          manualControl = true;
+        },
+        seek: (time) => {
+          manualControl = true;
+          render(time);
+        },
+        time: () => window.__currentVideoTime ?? 0
+      };
+
+      render(0);
+
+      const startedAt = performance.now();
+      function autoplay(now) {
+        if (manualControl) return;
+        const elapsed = Math.min((now - startedAt) / 1000, DURATION);
+        render(elapsed);
+        if (elapsed < DURATION) {
+          requestAnimationFrame(autoplay);
+        }
+      }
+      requestAnimationFrame(autoplay);
+    </script>
+  </body>
+</html>

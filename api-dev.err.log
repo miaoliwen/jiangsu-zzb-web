@@ -1,0 +1,15 @@
+Traceback (most recent call last):
+  File "D:\江苏zzb网页\apps\api\dev_server.py", line 643, in <module>
+    run()
+    ~~~^^
+  File "D:\江苏zzb网页\apps\api\dev_server.py", line 637, in run
+    server = ThreadingHTTPServer(("127.0.0.1", 8000), DevHandler)
+  File "C:\Python313\Lib\socketserver.py", line 453, in __init__
+    self.socket = socket.socket(self.address_family,
+                  ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+                                self.socket_type)
+                                ^^^^^^^^^^^^^^^^^
+  File "C:\Python313\Lib\socket.py", line 233, in __init__
+    _socket.socket.__init__(self, family, type, proto, fileno)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+OSError: [WinError 10106] 无法加载或初始化请求的服务提供程序。

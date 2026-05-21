@@ -1,0 +1,69 @@
+
+> dev:web
+> npm run dev --workspace @denkoge/web
+
+
+> @denkoge/web@0.1.0 dev
+> next dev
+
+   ▲ Next.js 15.5.18
+   - Local:        http://localhost:3000
+   - Network:      http://10.163.196.210:3000
+
+ ✓ Starting...
+ ✓ Ready in 2.8s
+ ○ Compiling / ...
+ ✓ Compiled / in 7.2s (1857 modules)
+ GET / 200 in 8108ms
+ ○ Compiling /middleware ...
+ ✓ Compiled /middleware in 925ms (115 modules)
+ GET / 200 in 501ms
+ ○ Compiling /dashboard ...
+ ✓ Compiled /dashboard in 23.8s (6763 modules)
+ GET /dashboard 200 in 25670ms
+ ○ Compiling /subjects ...
+ ✓ Compiled /subjects in 9.1s (6772 modules)
+ GET /subjects 200 in 10873ms
+ GET / 200 in 705ms
+ GET /dashboard 200 in 611ms
+ GET / 200 in 429ms
+ GET / 200 in 408ms
+ GET / 200 in 411ms
+ GET /dashboard 200 in 541ms
+ GET /subjects 200 in 488ms
+ ○ Compiling /practice ...
+ ✓ Compiled /practice in 3.3s (6845 modules)
+ GET /practice 200 in 4817ms
+ ○ Compiling /progress ...
+ ✓ Compiled /progress in 1467ms (6854 modules)
+ GET /progress 200 in 2574ms
+ ○ Compiling /wrong-book ...
+ ✓ Compiled /wrong-book in 1449ms (6863 modules)
+ GET /wrong-book 200 in 2585ms
+ ○ Compiling /favorites ...
+ ✓ Compiled /favorites in 1909ms (6870 modules)
+ GET /favorites 200 in 2735ms
+ ○ Compiling /admin ...
+ ✓ Compiled /admin in 9.2s (7135 modules)
+ GET /admin 200 in 10906ms
+ GET / 200 in 626ms
+ GET / 200 in 424ms
+ GET / 200 in 413ms
+ GET / 200 in 388ms
+ GET /dashboard 200 in 659ms
+ GET /subjects 200 in 841ms
+ GET /practice 200 in 678ms
+ GET /progress 200 in 596ms
+ GET /wrong-book 200 in 634ms
+ GET /favorites 200 in 517ms
+ GET /admin 200 in 617ms
+ ✓ Compiled in 4s (7106 modules)
+ GET / 200 in 501ms
+ GET / 200 in 502ms
+ GET /admin 200 in 503ms
+ GET / 200 in 1021ms
+ GET / 200 in 420ms
+ ✓ Compiled in 1254ms (3609 modules)
+ GET / 200 in 304ms
+ GET / 200 in 307ms
+ GET / 200 in 307ms

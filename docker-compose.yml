@@ -1,0 +1,66 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: denkoge-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-denkoge}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-denkoge}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    container_name: denkoge-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DENKOGE_FRONTEND_ORIGIN: ${DENKOGE_FRONTEND_ORIGIN:-http://localhost:3000}
+      DENKOGE_JWT_SECRET: ${DENKOGE_JWT_SECRET:-denkoge-dev-secret-change-in-production}
+      DENKOGE_COOKIE_SECURE: ${DENKOGE_COOKIE_SECURE:-false}
+      DENKOGE_DATABASE_URL: ${DENKOGE_DATABASE_URL:-postgresql://postgres:postgres@postgres:5432/denkoge}
+      DENKOGE_DB_AUTO_INIT: ${DENKOGE_DB_AUTO_INIT:-true}
+      DENKOGE_DB_SEED_SAMPLE_DATA: ${DENKOGE_DB_SEED_SAMPLE_DATA:-true}
+      DENKOGE_AI_LANGCHAIN_ENABLED: ${DENKOGE_AI_LANGCHAIN_ENABLED:-false}
+      DENKOGE_AI_API_KEY: ${DENKOGE_AI_API_KEY:-}
+      DENKOGE_AI_MODEL: ${DENKOGE_AI_MODEL:-gpt-4.1-mini}
+      DENKOGE_AI_BASE_URL: ${DENKOGE_AI_BASE_URL:-https://api.openai.com/v1}
+      DENKOGE_AI_TEMPERATURE: ${DENKOGE_AI_TEMPERATURE:-0.3}
+      DENKOGE_AI_REQUEST_TIMEOUT: ${DENKOGE_AI_REQUEST_TIMEOUT:-45}
+      DENKOGE_AI_MAX_RETRIES: ${DENKOGE_AI_MAX_RETRIES:-2}
+    ports:
+      - "${API_PORT:-8000}:8000"
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost:8000}
+        DENKOGE_JWT_SECRET: ${DENKOGE_JWT_SECRET:-denkoge-dev-secret-change-in-production}
+    container_name: denkoge-web
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_started
+    environment:
+      NODE_ENV: production
+      NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost:8000}
+      DENKOGE_JWT_SECRET: ${DENKOGE_JWT_SECRET:-denkoge-dev-secret-change-in-production}
+    ports:
+      - "${WEB_PORT:-3000}:3000"
+
+volumes:
+  postgres_data:

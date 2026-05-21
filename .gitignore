@@ -1,0 +1,15 @@
+node_modules
+.next
+dist
+coverage
+.pytest_cache
+__pycache__
+.venv
+*.pyc
+apps/web/.next
+apps/web/out
+apps/api/.mypy_cache
+.env
+apps/api/.env
+apps/api/data/registered_users.json
+

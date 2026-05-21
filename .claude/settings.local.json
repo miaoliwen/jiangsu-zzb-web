@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(PYTHONPATH=\"apps/api\" .venv/Scripts/python.exe -m pytest apps/api/tests/test_api.py -v)"
+    ]
+  }
+}
